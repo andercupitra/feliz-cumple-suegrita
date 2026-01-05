@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Cumpleaños 💐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMACIÓN DE CONFETI ===== */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #d4649a;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== ANIMACIÓN DE GLOBOS ===== */
+        .balloon {
+            position: absolute;
+            width: 60px;
+            height: 75px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: balloon-rise 6s ease-in forwards;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 40px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .balloon::after {
+            content: '🎈';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+        }
+
+        @keyframes balloon-rise {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== PANTALLA INICIAL ===== */
+        .landing-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe4f1 50%, #ffd4e8 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .landing-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        .landing-content {
+            text-align: center;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .landing-title {
+            font-size: 3rem;
+            color: #d4649a;
+            margin-bottom: 1rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            animation: floatTitle 3s ease-in-out infinite;
+        }
+
+        .landing-emoji {
+            font-size: 4rem;
+            display: block;
+            margin: 1rem 0;
+            animation: rotate 4s ease-in-out infinite;
+        }
+
+        .continue-btn {
+            margin-top: 2rem;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            color: white;
+            background: linear-gradient(135deg, #e89ac7 0%, #d4649a 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(212, 100, 154, 0.3);
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(212, 100, 154, 0.4);
+            background: linear-gradient(135deg, #d4649a 0%, #c14d87 100%);
+        }
+
+        /* ===== PANTALLA PRINCIPAL ===== */
+        .main-content {
+            opacity: 0;
+            transition: opacity 1s ease;
+            background: linear-gradient(to bottom, #fff9fc 0%, #fffaf5 100%);
+            min-height: 100vh;
+        }
+
+        .main-content.visible {
+            opacity: 1;
+        }
+
+        /* Header decorativo */
+        .header {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            position: relative;
+        }
+
+        .decorative-line {
+            width: 80px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4649a, transparent);
+            margin: 0 auto 2rem;
+            animation: expandLine 1.5s ease;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            color: #d4649a;
+            margin-bottom: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a67c8e;
+            font-style: italic;
+            animation: fadeIn 1.5s ease;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .message-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 40px rgba(212, 100, 154, 0.1);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .message-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-card:hover {
+            box-shadow: 0 15px 50px rgba(212, 100, 154, 0.15);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            color: #d4649a;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .card-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #6b5b66;
+            text-align: justify;
+            text-indent: 2rem;
+        }
+
+        .card-text.center {
+            text-align: center;
+            text-indent: 0;
+        }
+
+        .highlight {
+            color: #d4649a;
+            font-weight: 600;
+        }
+
+        /* Footer decorativo */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #a67c8e;
+            font-style: italic;
+        }
+
+        .footer-hearts {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes expandLine {
+            from { width: 0; }
+            to { width: 80px; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .landing-title {
+                font-size: 2rem;
+            }
+
+            .landing-emoji {
+                font-size: 3rem;
+            }
+
+            .continue-btn {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+            }
+
+            .main-title {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .message-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            .card-text {
+                font-size: 1rem;
+                text-indent: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor para confeti y globos -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <!-- PANTALLA INICIAL -->
+    <div class="landing-screen" id="landingScreen">
+        <div class="landing-content">
+            <h1 class="landing-title">Feliz Cumpleaños</h1>
+            <span class="landing-emoji">💐</span>
+            <h2 class="landing-title" style="font-size: 2rem;">Suegrita</h2>
+            <button class="continue-btn" onclick="enterMainContent()">Continuar</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <div class="header">
+            <div class="decorative-line"></div>
+            <h1 class="main-title">Un Mensaje Especial</h1>
+            <p class="subtitle">Con todo mi cariño y respeto</p>
+        </div>
+
+        <!-- Contenedor de mensajes -->
+        <div class="container">
+            <!-- Tarjeta 1: Felicitación -->
+            <div class="message-card" data-card="1">
+                <div class="card-icon">🎂</div>
+                <h2 class="card-title">Feliz Cumpleaños</h2>
+                <p class="card-text">
+                    Suegrita, en este día tan especial quiero desearle que la pase muy bien, rodeada de amor, alegría y todas las bendiciones que merece. Que este nuevo año de vida venga lleno de momentos hermosos, salud y mucha felicidad.
+                </p>
+            </div>
+
+            <!-- Tarjeta 2: Cariño y Disculpas -->
+            <div class="message-card" data-card="2">
+                <div class="card-icon">💝</div>
+                <h2 class="card-title">Con Todo Mi Cariño, Desde el Corazón</h2>
+                <p class="card-text">
+                    Quiero que sepa que <span class="highlight">la quiero mucho y la aprecio profundamente</span>. Su presencia en mi vida ha sido valiosa y siempre he sentido un gran respeto y admiración por usted. Agradezco cada momento compartido y cada enseñanza que me ha brindado con su ejemplo.
+                </p>
+                <p class="card-text" style="margin-top: 1.5rem;">
+                    También quiero pedirle disculpas si alguna vez fallé, si en algún momento no actué de la mejor manera o si mis palabras o acciones no reflejaron todo el respeto que siempre he sentido por usted. <span class="highlight">Todo siempre ha sido con respeto y cariño</span>, aunque reconozco que puedo mejorar y aprender cada día a ser mejor persona.
+                </p>
+            </div>
+
+            <!-- Tarjeta 3: Buenos deseos -->
+            <div class="message-card" data-card="3">
+                <div class="card-icon">✨</div>
+                <h2 class="card-title">Mis Mejores Deseos</h2>
+                <p class="card-text">
+                    Le deseo de todo corazón una vida llena de <span class="highlight">paz, felicidad y bendiciones</span>. Que cada día traiga nuevas razones para sonreír, que la salud la acompañe siempre, y que el amor de su familia la rodee en cada momento. Que sus sueños se cumplan y que encuentre alegría en las pequeñas cosas de la vida.
+                </p>
+                <p class="card-text center" style="margin-top: 2rem; font-weight: 600; color: #d4649a;">
+                    Que Dios la bendiga hoy y siempre 🌸
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-hearts">💕 💕 💕</div>
+            <p>Con amor y respeto, en tu día especial</p>
+        </div>
+    </div>
+
+    <script>
+        // Música de fondo (reemplaza 'URL_DE_TU_MUSICA.mp3' con tu URL)
+        const backgroundMusic = new Audio('cumpleaños.mp3');
+        backgroundMusic.loop = true;
+        backgroundMusic.volume = 0.5; // Volumen al 50%
+
+        // Función para crear confeti
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#d4649a', '#e89ac7', '#ffd4e8', '#ffb6d9', '#f8a5c8', '#ffd700'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    container.appendChild(confetti);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        // Función para crear globos
+        function createBalloons() {
+            const container = document.getElementById('confettiContainer');
+            const balloonEmojis = ['🎈', '🎀', '💐', '🌸', '🎁'];
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    balloon.style.left = Math.random() * 90 + '%';
+                    balloon.style.bottom = '-100px';
+                    balloon.style.animationDelay = Math.random() * 1 + 's';
+                    balloon.style.animationDuration = (Math.random() * 2 + 4) + 's';
+                    
+                    // Cambiar el emoji del globo
+                    const emojiIndex = Math.floor(Math.random() * balloonEmojis.length);
+                    balloon.innerHTML = `<style>.balloon::after { content: '${balloonEmojis[emojiIndex]}'; }</style>`;
+                    
+                    container.appendChild(balloon);
+                    
+                    // Eliminar después de la animación
+                    setTimeout(() => balloon.remove(), 7000);
+                }, i * 200);
+            }
+        }
+
+        // Función para entrar al contenido principal
+        function enterMainContent() {
+            const landing = document.getElementById('landingScreen');
+            const main = document.getElementById('mainContent');
+            
+            // Reproducir música
+            backgroundMusic.play().catch(err => {
+                console.log('La música se reproducirá después de la interacción del usuario');
+            });
+            
+            // Lanzar confeti y globos
+            createConfetti();
+            createBalloons();
+            
+            landing.classList.add('hidden');
+            
+            setTimeout(() => {
+                main.classList.add('visible');
+                // Activar animaciones de las tarjetas al hacer scroll
+                observeCards();
+            }, 800);
+        }
+
+        // Observer para animar las tarjetas cuando entran en el viewport
+        function observeCards() {
+            const cards = document.querySelectorAll('.message-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            });
+
+            cards.forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // Efecto de parallax suave en el scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const header = document.querySelector('.header');
+            if (header) {
+                header.style.transform = `translateY(${scrolled * 0.3}px)`;
+                header.style.opacity = 1 - (scrolled / 500);
+            }
+        });
+    </script>
+</body>
+</html>
